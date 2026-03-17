@@ -49,9 +49,12 @@ class ConfigService:
 
     def set_wallpaper_dir(self, folder: str) -> None:
         config = self.load()
-        config["wallpaper_dir"] = folder
-        self.save(config)
 
+        if config["wallpaper_dir"] != folder:
+            config["wallpaper_dir"] = folder
+            config["selected_wallpaper"] = None
+
+        self.save(config)
     def get_selected_wallpaper(self) -> str | None:
         config = self.load()
         return config.get("selected_wallpaper")

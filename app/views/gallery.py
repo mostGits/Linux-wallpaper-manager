@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import gi
 gi.require_version("Gtk", "4.0")
-gi.require_version("Adw", "1")
+gi.require_version("GdkPixbuf", "2.0")
 
-from gi.repository import Gtk, Adw
+from gi.repository import Gtk, GdkPixbuf
+
+from pathlib import Path
 
 from app.services.config_service import ConfigService
 from app.services.wallpaper_service import WallpaperService
@@ -34,6 +36,13 @@ class GalleryView(Gtk.ScrolledWindow):
 
         self.load_wallpapers()
 
+    def refresh(self) -> None:
+        self.load_wallpapers()
+
+    def set_wallpaper_directory(self, folder_path: str) -> None:
+        self.config_service.set_wallpaper_dir(folder_path)
+        self.load_wallpapers()
+
     def load_wallpapers(self) -> None:
         self._clear_flow_box()
 
@@ -59,7 +68,7 @@ class GalleryView(Gtk.ScrolledWindow):
 
         for wallpaper in wallpapers:
             card = self._create_wallpaper_card(
-                wallpaper_path=str(wallpaper),
+                wallpaper_path=wallpaper,
                 is_selected=(str(wallpaper) == selected_wallpaper),
             )
             self.flow_box.insert(card, -1)
@@ -71,38 +80,57 @@ class GalleryView(Gtk.ScrolledWindow):
             self.flow_box.remove(child)
             child = next_child
 
-    def _create_wallpaper_card(self, wallpaper_path: str, is_selected: bool) -> Gtk.Widget:
-        file_name = wallpaper_path.split("/")[-1]
+    def _create_thumbnail(self, wallpaper_path: Path) -> Gtk.Widget:
+        try:
+            pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(
+                str(wallpaper_path),
+                width=220,
+                height=140,
+                preserve_aspect_ratio=True,
+            )
+            image = Gtk.Image.new_from_pixbuf(pixbuf)
+            return image
+        except Exception:
+            fallback = Gtk.Label(label="Preview unavailable")
+            fallback.add_css_class("dim-label")
+            return fallback
 
+    def _create_wallpaper_card(self, wallpaper_path: Path, is_selected: bool) -> Gtk.Widget:
         button = Gtk.Button()
-        button.set_size_request(220, 140)
-        button.connect("clicked", self.on_wallpaper_clicked, wallpaper_path)
+        button.set_size_request(240, 220)
+        button.connect("clicked", self.on_wallpaper_clicked, str(wallpaper_path))
 
-        content_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        content_box.set_margin_top(12)
-        content_box.set_margin_bottom(12)
-        content_box.set_margin_start(12)
-        content_box.set_margin_end(12)
-        content_box.set_valign(Gtk.Align.CENTER)
+        if is_selected:
+            button.add_css_class("suggested-action")
 
-        preview_label = Gtk.Label(label="Wallpaper")
-        preview_label.add_css_class("title-4")
-        preview_label.set_xalign(0)
+        outer_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        outer_box.set_margin_top(8)
+        outer_box.set_margin_bottom(8)
+        outer_box.set_margin_start(8)
+        outer_box.set_margin_end(8)
 
-        name_label = Gtk.Label(label=file_name)
-        name_label.set_wrap(True)
-        name_label.set_xalign(0)
+        thumbnail = self._create_thumbnail(wallpaper_path)
+
+        image_frame = Gtk.Frame()
+        image_frame.set_child(thumbnail)
+
+        info_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
 
         if is_selected:
             selected_label = Gtk.Label(label="Currently selected")
             selected_label.add_css_class("accent")
             selected_label.set_xalign(0)
-            content_box.append(selected_label)
+            info_box.append(selected_label)
 
-        content_box.append(preview_label)
-        content_box.append(name_label)
+        name_label = Gtk.Label(label=wallpaper_path.name)
+        name_label.set_wrap(True)
+        name_label.set_xalign(0)
+        info_box.append(name_label)
 
-        button.set_child(content_box)
+        outer_box.append(image_frame)
+        outer_box.append(info_box)
+
+        button.set_child(outer_box)
 
         return button
 
