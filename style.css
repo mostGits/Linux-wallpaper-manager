@@ -1,0 +1,79 @@
+window {
+    background: #111318;
+}
+
+.sidebar {
+    background: #151922;
+    border-radius: 18px;
+    padding: 10px;
+}
+
+.navigation-sidebar {
+    background: transparent;
+}
+
+.navigation-sidebar row {
+    border-radius: 12px;
+    margin-bottom: 6px;
+    transition: 180ms ease;
+}
+
+.navigation-sidebar row:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.navigation-sidebar row:selected {
+    background: rgba(120, 174, 237, 0.14);
+}
+
+.wallpaper-card {
+    border-radius: 10px;
+    padding: 0;
+    transition: 180ms ease;
+}
+
+.wallpaper-card:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.thumb-button {
+    min-width: 0;
+    min-height: 0;
+}
+
+.selected-wallpaper {
+    border-radius: 10px;
+    border: 2px solid #78aeed;
+    background: rgba(120, 174, 237, 0.10);
+}
+
+.thumbnail-frame {
+    border-radius: 10px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.hero-frame {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.section-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin-top: 4px;
+}
+
+.thumb-scroller {
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 6px;
+}
+
+.overlay-label {
+    color: white;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.35);
+}
